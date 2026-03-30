@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quizizz Clean UI - Full Content</title>
+    <style>
+        :root {
+            --primary: #8854C0;
+            --bg: #F0F2F5;
+            --white: #FFFFFF;
+            --text: #2D3436;
+            --teal: #2D9DA6;
+            --orange: #EEA025;
+            --pink: #EB678E;
+            --purple: #8E52F0;
+            --success: #66CC33;
+            --error: #FF5A5F;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Progress Header */
+        .header {
+            width: 100%;
+            background: var(--white);
+            padding: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .progress-wrapper {
+            width: 85%;
+            max-width: 800px;
+            height: 12px;
+            background: #E0E0E0;
+            margin: 0 auto;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        #progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), #a29bfe);
+            transition: width 0.4s ease;
+        }
+
+        .info-bar {
+            text-align: center;
+            margin-top: 10px;
+            font-weight: 800;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Container */
+        .quiz-container {
+            width: 90%;
+            max-width: 800px;
+            margin: 40px auto;
+        }
+
+        .question-card {
+            background: var(--white);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+            margin-bottom: 25px;
+            border: 1px solid #EAEAEA;
+        }
+
+        .question-text {
+            font-size: 1.35rem;
+            font-weight: 600;
+            line-height: 1.6;
+            color: #2D3436;
+            text-align: left;
+            white-space: pre-wrap; /* Giữ định dạng xuống dòng của text */
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .option-btn {
+            background: var(--white);
+            border: 2px solid #EDF2F7;
+            padding: 20px;
+            border-radius: 18px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 80px;
+        }
+
+        .option-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+            border-color: #CBD5E0;
+        }
+
+        /* Quizizz Colors */
+        .opt-0 { border-bottom: 6px solid var(--teal); }
+        .opt-1 { border-bottom: 6px solid var(--orange); }
+        .opt-2 { border-bottom: 6px solid var(--pink); }
+        .opt-3 { border-bottom: 6px solid var(--purple); }
+
+        /* Feedback */
+        .correct { background-color: var(--success) !important; color: white !important; border-color: var(--success) !important; }
+        .wrong { background-color: var(--error) !important; color: white !important; border-color: var(--error) !important; }
+
+        #result-screen {
+            display: none;
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.05);
+        }
+
+        .score-display {
+            font-size: 4rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin: 20px 0;
+        }
+
+        .retry-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 18px 45px;
+            font-size: 1.2rem;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: opacity 0.2s;
+        }
+
+        .retry-btn:hover { opacity: 0.9; }
+
+        @media (max-width: 650px) {
+            .options-grid { grid-template-columns: 1fr; }
+            .question-text { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="progress-wrapper">
+        <div id="progress-bar"></div>
+    </div>
+    <div class="info-bar">CÂU HỎI <span id="current-count">1</span> / 19</div>
+</div>
+
+<div class="quiz-container" id="quiz-area">
+    <div class="question-card">
+        <div class="question-text" id="q-text">Đang tải câu hỏi...</div>
+    </div>
+    <div class="options-grid" id="opt-area"></div>
+</div>
+
+<div class="quiz-container" id="result-screen">
+    <h2>KẾT QUẢ CỦA BẠN</h2>
+    <div class="score-display" id="final-score">0</div>
+    <p style="font-size: 1.2rem; color: #636e72;">Tuyệt vời! Bạn đã hoàn thành tất cả các câu hỏi.</p>
+    <button class="retry-btn" onclick="location.reload()">LÀM LẠI</button>
+</div>
+
+<script>
+    const fullData = [
+        { q: "More financial support ______ to students from disadvantaged backgrounds to ensure equal access to education.", a: ["should provide", "should be provided", "mustn’t provide", "mustn’t be provided"], c: 1 },
+        { q: "However, challenges remain. In some parts of the world, women still face discrimination, (14) ______ limits their chances for success.", a: ["and", "but", "so", "or"], c: 0 },
+        { q: "Education is a powerful tool, (16) ______ helps eliminate gender stereotypes and creates equal opportunities for everyone.", a: ["who", "that", "whom", "which"], c: 3 },
+        { q: "Poor women in disadvantaged areas ______ more help by governments.", a: ["should offer", "should be offered", "mustn’t be offered", "mustn’t offer"], c: 1 },
+        { q: "Vietnam has made great efforts to strengthen cooperation with ______ organizations to address global challenges.", a: ["national", "international", "economic", "domestic"], c: 1 },
+        { q: "Minh and Lan are talking about online learning.\nMinh: “Studying online can save a lot of time.”\nLan: “_____ . But sometimes it’s hard to stay focused.”", a: ["I agree with you", "I don’t agree", "That’s impossible", "I’m not sure"], c: 0 },
+        { q: "By promoting gender equality, we create a fairer society where everyone is treated with fairness, it is important to continue (17) ______ awareness and encouraging inclusive policies.", a: ["raise", "rising", "raises", "raising"], c: 3 },
+        { q: "Over the past decade, governments (15) ______ various policies to ensure equal pay and fair treatment in the workplace.", a: ["introduce", "introduced", "have introduced", "are introducing"], c: 2 },
+        { q: "Read the following passage and mark the letter A, B, C, or D on your answer sheet to indicate the correct option that best fits each of the numbered blanks from 21 to 25. Gender equality is an essential goal in modern society and plays a vital role in economic and social development. When men and women have equal rights, they can contribute to society more effectively. Many countries have made great progress in promoting gender equality and (13) ______ opportunities for women in education, employment, and leadership.", a: ["create", "creating", "creates", "created"], c: 1 },
+        { q: "The international organization ______ Vietnam has joined focuses on environmental protection.", a: ["who", "which", "whose", "whom"], c: 1 },
+        { q: "The ______ of technology in education has transformed the way students learn.", a: ["apply", "application", "applying", "applied"], c: 1 },
+        { q: "Choose the best arrangement of sentences to make a meaningful text:\na. In addition, the WHO gives advice to governments on health policies.\nb. The World Health Organization (WHO) is an international organization that works to improve global health.\nc. It also helps people in poor areas receive better health care services.\nd. First, it helps countries prevent and control diseases.\ne. In conclusion, the WHO plays an important role in protecting people’s health worldwide.\nf. For example, it provides vaccines and supports medical research.", a: ["b – d – f – a – c – e", "b – f – d – a – c – e", "d – b – f – a – c – e", "b – d – a – f – c – e"], c: 0 },
+        { q: "Choose the best arrangement of utterances to make a meaningful exchange:\nHi Nam,\na. But I like how blended learning gives us more flexibility and allows us to learn at our own pace.\nb. Thanks so much for recommending the online course—it has been really helpful.\nc. You know, we should try studying together sometime. Maybe we can share tips on how to manage both online and in-person classes.\nd. Thanks also for suggesting that I join the discussion forums. It really helps to interact with other students and get different perspectives.\ne. It’s a bit challenging to balance online lessons with classroom activities, especially with so many assignments.\nWrite back soon, Jamie.", a: ["b – d – a – c – e", "b – e – a – d – c", "a – d – b – c – e", "c – a – d – b – e"], c: 1 },
+        { q: "More support ______ to women in disadvantaged areas to help them improve their living conditions.", a: ["given", "taken", "made", "done"], c: 0 },
+        { q: "The World Health Organization (WHO) is one of the most influential ____ working in the field of global health.", a: ["companies", "organizations", "businesses", "corporations"], c: 1 },
+        { q: "Nam invites Hoa to watch a movie.\nNam: “Do you want to watch a movie tonight?”\nHoa: “_____ . I have to finish my homework.”", a: ["Yes, I’d love to", "That sounds great", "Sorry, I can’t", "Let’s go"], c: 2 },
+        { q: "In some Asian families, parents tend to have far ____ control over their children than those in some American families.", a: ["the most", "much", "more", "as much"], c: 2 },
+        { q: "In discussions about gender equality, many people believe that giving women equal access to education is ______ way to improve society.", a: ["effective", "more effective", "the most effective", "most effective"], c: 2 },
+        { q: "Joining the WTO has helped Viet Nam ________ its economic growth.", a: ["provide", "promote", "prevent", "predict"], c: 1 }
+    ];
+
+    let current = 0;
+    let score = 0;
+    let locked = false;
+
+    function initQuiz() {
+        locked = false;
+        const data = fullData[current];
+        document.getElementById('q-text').innerText = data.q;
+        document.getElementById('current-count').innerText = current + 1;
+        document.getElementById('progress-bar').style.width = (current / fullData.length * 100) + "%";
+
+        const optArea = document.getElementById('opt-area');
+        optArea.innerHTML = '';
+
+        data.a.forEach((text, i) => {
+            const btn = document.createElement('button');
+            btn.className = `option-btn opt-${i}`;
+            btn.innerText = text;
+            btn.onclick = () => check(i, btn);
+            optArea.appendChild(btn);
+        });
+    }
+
+    function check(idx, btn) {
+        if(locked) return;
+        locked = true;
+
+        const correctIdx = fullData[current].c;
+        const allBtns = document.querySelectorAll('.option-btn');
+
+        if(idx === correctIdx) {
+            btn.classList.add('correct');
+            score++;
+        } else {
+            btn.classList.add('wrong');
+            allBtns[correctIdx].classList.add('correct');
+        }
+
+        setTimeout(() => {
+            current++;
+            if(current < fullData.length) {
+                initQuiz();
+            } else {
+                showResults();
+            }
+        }, 1500);
+    }
+
+    function showResults() {
+        document.getElementById('quiz-area').style.display = 'none';
+        document.getElementById('progress-bar').style.width = "100%";
+        document.getElementById('result-screen').style.display = 'block';
+        document.getElementById('final-score').innerText = `${score} / ${fullData.length}`;
+    }
+
+    initQuiz();
+</script>
+
+</body>
+</html>
